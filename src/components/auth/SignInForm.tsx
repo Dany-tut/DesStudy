@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { useT } from '@/lib/i18n/client';
 
 const ERRORS: Record<string, string> = {
   invalid_credentials: 'Неверный email или пароль.',
@@ -12,6 +13,7 @@ const ERRORS: Record<string, string> = {
 
 export function SignInForm() {
   const router = useRouter();
+  const { tr } = useT();
   const params = useSearchParams();
   const next = params.get('next');
 
@@ -33,7 +35,7 @@ export function SignInForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(ERRORS[data.error] ?? ERRORS.default);
+        setError(tr(ERRORS[data.error] ?? ERRORS.default));
         return;
       }
       // Full navigation so middleware re-reads the fresh cookie. Learners land
@@ -41,7 +43,7 @@ export function SignInForm() {
       const fallback = data.kind === 'learner' ? '/student' : '/admin';
       window.location.href = next || fallback;
     } catch {
-      setError(ERRORS.default);
+      setError(tr(ERRORS.default));
     } finally {
       setLoading(false);
     }
@@ -64,8 +66,8 @@ export function SignInForm() {
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           required
-          placeholder="Пароль"
-          aria-label="Пароль"
+          placeholder={tr('Пароль')}
+          aria-label={tr('Пароль')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="w-full rounded-lg border border-border bg-surface px-3 py-2.5 pr-10 text-footnote text-primary outline-none transition-fast placeholder:text-tertiary focus:border-brand"
@@ -73,7 +75,7 @@ export function SignInForm() {
         <button
           type="button"
           onClick={() => setShowPassword((v) => !v)}
-          aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+          aria-label={showPassword ? tr('Скрыть пароль') : tr('Показать пароль')}
           className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-tertiary transition-fast hover:text-primary"
         >
           {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -88,7 +90,7 @@ export function SignInForm() {
         className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-footnote font-medium text-on-brand transition-fast hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading && <Loader2 size={15} className="animate-spin" />}
-        Войти
+        {tr('Войти')}
       </button>
     </form>
   );

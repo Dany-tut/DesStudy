@@ -1,5 +1,6 @@
 import { Target, Compass, LineChart } from 'lucide-react';
 import { StartTestButton } from './StartTestButton';
+import { getT } from '@/lib/i18n/server';
 
 /**
  * Sells the entry grading test just above the pricing block. It's the funnel's
@@ -26,21 +27,23 @@ const POINTS = [
   },
 ];
 
-export function GradeTestPromo() {
+export async function GradeTestPromo() {
+  const { tr } = await getT();
   return (
     <section className="mx-auto mt-24 max-w-[980px]">
       <div className="overflow-hidden rounded-2xl border border-border bg-surface">
         <div className="grid gap-8 p-8 md:grid-cols-[1fr_1.1fr] md:p-10">
           <div>
             <span className="inline-flex rounded-full bg-brand/10 px-2.5 py-1 text-caption font-medium text-brand">
-              Бесплатно · 10 минут
+              {tr('Бесплатно · 10 минут')}
             </span>
             <h2 className="mt-3 text-title1 font-bold text-primary">
-              Начните с теста на грейд
+              {tr('Начните с теста на грейд')}
             </h2>
             <p className="mt-3 text-body text-secondary">
-              Прежде чем учиться — узнайте, где вы сейчас. Адаптивный тест определит уровень и построит
-              маршрут под ваши слабые места.
+              {tr(
+                'Прежде чем учиться — узнайте, где вы сейчас. Адаптивный тест определит уровень и построит маршрут под ваши слабые места.',
+              )}
             </p>
             <StartTestButton className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-callout font-medium text-on-brand transition-base hover:bg-brand-hover disabled:opacity-60" />
           </div>
@@ -54,8 +57,8 @@ export function GradeTestPromo() {
                     <Icon size={17} className="text-brand" />
                   </div>
                   <div>
-                    <p className="text-footnote font-semibold text-primary">{p.title}</p>
-                    <p className="mt-0.5 text-caption leading-relaxed text-secondary">{p.body}</p>
+                    <p className="text-footnote font-semibold text-primary">{tr(p.title)}</p>
+                    <p className="mt-0.5 text-caption leading-relaxed text-secondary">{tr(p.body)}</p>
                   </div>
                 </div>
               );

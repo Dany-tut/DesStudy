@@ -15,6 +15,7 @@ import {
 import { useT } from '@/lib/i18n/client';
 import { BrandLogo } from './BrandLogo';
 import { UserMenu } from './UserMenu';
+import { LangSwitch } from '@/components/i18n/LangSwitch';
 
 export interface StaffHeader {
   /** Display name (name or email). */
@@ -114,15 +115,18 @@ export function TopHeader({ staff }: { staff?: StaffHeader | null }) {
             />
           </>
         ) : (
-          !hideCta && (
-            <Link
-              href="/signin"
-              className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-footnote font-semibold text-on-brand transition-base hover:bg-brand-hover active:scale-[0.98]"
-            >
-              {t('home.signIn')}
-              <ArrowRight size={15} />
-            </Link>
-          )
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            <LangSwitch />
+            {!hideCta && (
+              <Link
+                href="/signin"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-footnote font-semibold text-on-brand transition-base hover:bg-brand-hover active:scale-[0.98]"
+              >
+                {t('home.signIn')}
+                <ArrowRight size={15} />
+              </Link>
+            )}
+          </div>
         )}
       </div>
     </header>

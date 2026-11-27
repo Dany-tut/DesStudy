@@ -321,7 +321,7 @@ export async function coachChat(
   const text = await claudeProxyText({
     model: 'claude-haiku-4-5-20251001',
     max_tokens: 512,
-    system: CHAT_SYSTEM,
+    system: locale === 'en' ? CHAT_SYSTEM_EN : CHAT_SYSTEM,
     messages: [...history.slice(-6), { role: 'user', content: message }],
   });
   return text ? { reply: text.trim() } : chatFallback(locale);

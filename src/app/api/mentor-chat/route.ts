@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { coachChat } from '@/lib/ai/mentor';
+import { getLocale } from '@/lib/i18n/server';
 
 export const runtime = 'nodejs';
 
@@ -29,6 +30,6 @@ export async function POST(req: NextRequest) {
 
   // Landing teaser: cap input length (matches the client) so it can't be used
   // as a free, unbounded AI chat.
-  const reply = await coachChat(message.slice(0, 200), history.slice(-8));
+  const reply = await coachChat(message.slice(0, 200), history.slice(-8), await getLocale());
   return NextResponse.json(reply);
 }

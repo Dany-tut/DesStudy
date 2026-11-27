@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowLeft, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useT } from '@/lib/i18n/client';
 import { QUESTIONS } from '@/lib/assessment/questions';
 import { CATEGORY_BY_ID, type SkillLevel } from '@/lib/assessment/taxonomy';
 import { computeGrade, type Scores } from '@/lib/assessment/grade';
@@ -28,6 +29,7 @@ export function AssessmentPlayer({
   /** Teacher's TEST link — forwarded to /api/assessment to attribute the card. */
   inviteToken?: string;
 }) {
+  const { tr } = useT();
   const [phase, setPhase] = useState<Phase>(initialName ? 'questions' : 'name');
   const [name, setName] = useState(initialName ?? '');
   const [idx, setIdx] = useState(0);
@@ -94,9 +96,9 @@ export function AssessmentPlayer({
       {/* progress */}
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between text-footnote text-tertiary">
-          <span>Тест на грейд</span>
+          <span>{tr('Тест на грейд')}</span>
           <span className="tabular-nums">
-            {phase === 'name' ? 'Знакомство' : `${idx + 1} / ${total}`}
+            {phase === 'name' ? tr('Знакомство') : `${idx + 1} / ${total}`}
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -124,12 +126,11 @@ export function AssessmentPlayer({
           >
             <div className="mb-2 flex items-center gap-2 text-brand">
               <UserRound size={18} />
-              <span className="text-footnote font-medium">Перед стартом</span>
+              <span className="text-footnote font-medium">{tr('Перед стартом')}</span>
             </div>
-            <h1 className="text-title1 font-bold text-primary">Как вас зовут?</h1>
+            <h1 className="text-title1 font-bold text-primary">{tr('Как вас зовут?')}</h1>
             <p className="mt-2 text-body text-secondary">
-              Имя и фамилия нужны, чтобы преподаватель видел ваш результат и мог собрать
-              персональные точки роста.
+              {tr('Имя и фамилия нужны, чтобы преподаватель видел ваш результат и мог собрать персональные точки роста.')}
             </p>
             <input
               autoFocus
@@ -138,12 +139,12 @@ export function AssessmentPlayer({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && name.trim()) setPhase('questions');
               }}
-              placeholder="Имя Фамилия"
+              placeholder={tr('Имя Фамилия')}
               className="mt-6 w-full rounded-lg border border-border bg-canvas px-4 py-3 text-callout text-primary outline-none transition-fast placeholder:text-tertiary focus:border-brand"
             />
             <div className="mt-6">
               <Button disabled={!name.trim()} onClick={() => setPhase('questions')}>
-                Начать тест <ArrowRight size={16} />
+                {tr('Начать тест')} <ArrowRight size={16} />
               </Button>
             </div>
           </motion.section>
@@ -159,7 +160,7 @@ export function AssessmentPlayer({
             <span className="text-footnote font-medium uppercase tracking-wide text-brand">
               {CATEGORY_BY_ID[q.category].title}
             </span>
-            <h2 className="mb-6 mt-1 text-title2 font-bold text-primary">{q.prompt}</h2>
+            <h2 className="mb-6 mt-1 text-title2 font-bold text-primary">{tr(q.prompt)}</h2>
 
             <QuestionStep question={q} value={answered} onChange={setAnswer} />
 
@@ -173,14 +174,14 @@ export function AssessmentPlayer({
                 disabled={idx === 0}
                 className="flex items-center gap-1.5 text-footnote text-tertiary transition-fast hover:text-secondary disabled:opacity-0"
               >
-                <ArrowLeft size={15} /> Назад
+                <ArrowLeft size={15} /> {tr('Назад')}
               </button>
               {/* Auto-advance steps need no button; interactive & multi steps keep one. */}
               {autoAdvance ? (
                 <span />
               ) : (
                 <Button disabled={!answered || submitting} onClick={() => advance(scores)}>
-                  {idx === total - 1 ? (submitting ? 'Считаем…' : 'Показать результат') : 'Далее'}
+                  {idx === total - 1 ? (submitting ? tr('Считаем…') : tr('Показать результат')) : tr('Далее')}
                   {!submitting && <ArrowRight size={16} />}
                 </Button>
               )}

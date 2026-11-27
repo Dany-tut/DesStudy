@@ -13,6 +13,8 @@ import {
   ArrowUp,
   Star,
 } from 'lucide-react';
+import { getT } from '@/lib/i18n/server';
+import type { Translator } from '@/lib/i18n/translator';
 
 /**
  * The "why us" grid — the platform's USP spelled out in bounded cards, each a
@@ -116,7 +118,7 @@ function Stage({ children }: { children: React.ReactNode }) {
   );
 }
 
-function CardArt({ art }: { art: Art }) {
+function CardArt({ art, tr }: { art: Art; tr: Translator['tr'] }) {
   switch (art) {
     // Validation Engine — a mock layout (thumbnail + text rows) with a glowing
     // scan line sweeping through it; each row earns a green success check.
@@ -158,7 +160,7 @@ function CardArt({ art }: { art: Art }) {
           <div className="absolute inset-0 flex flex-col justify-center gap-1.5 px-3">
             {/* learner's question — brand bubble, right */}
             <span className="max-w-[72%] self-end rounded-2xl rounded-br-sm bg-brand px-2.5 py-1 text-[10px] font-medium text-white shadow-sm">
-              где тут ошибка?
+              {tr('где тут ошибка?')}
             </span>
             {/* mentor thinking back — light bubble, left, with typing dots */}
             <span className="flex items-center gap-1 self-start rounded-2xl rounded-bl-sm bg-surface px-2.5 py-1.5 shadow-sm ring-1 ring-inset ring-[rgb(var(--brand-rgb)/0.18)]">
@@ -188,7 +190,7 @@ function CardArt({ art }: { art: Art }) {
               <div className="pf-sheen absolute inset-y-0 left-0 w-10 bg-white/50" />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-medium uppercase tracking-wide text-secondary">практика</span>
+              <span className="text-[9px] font-medium uppercase tracking-wide text-secondary">{tr('практика')}</span>
               <span className="text-[11px] font-bold tabular-nums text-brand opacity-0 transition-opacity duration-500 group-hover:opacity-100">
                 90%
               </span>
@@ -217,7 +219,7 @@ function CardArt({ art }: { art: Art }) {
                   className="text-[9px] font-medium text-secondary transition-colors duration-300 group-hover:text-brand"
                   style={{ transitionDelay: `${i * 260}ms` }}
                 >
-                  {label}
+                  {tr(label)}
                 </span>
               </div>
             ))}
@@ -364,13 +366,14 @@ function CardArt({ art }: { art: Art }) {
   }
 }
 
-export function PlatformFeatures() {
+export async function PlatformFeatures() {
+  const { tr } = await getT();
   return (
     <section className="mx-auto mt-24 max-w-[980px]">
       <div className="text-center">
-        <h2 className="text-title1 font-bold text-primary">Почему это работает</h2>
+        <h2 className="text-title1 font-bold text-primary">{tr('Почему это работает')}</h2>
         <p className="mx-auto mt-2 max-w-[560px] text-body text-secondary">
-          Не ещё один видеокурс. Платформа, где ты растёшь через практику с мгновенной обратной связью.
+          {tr('Не ещё один видеокурс. Платформа, где ты растёшь через практику с мгновенной обратной связью.')}
         </p>
       </div>
 
@@ -388,10 +391,10 @@ export function PlatformFeatures() {
               <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                 <Icon size={19} className="text-brand" />
               </div>
-              <h3 className="relative mt-4 text-callout font-semibold text-primary">{f.title}</h3>
-              <p className="relative mt-1.5 mb-8 text-footnote leading-relaxed text-secondary">{f.body}</p>
+              <h3 className="relative mt-4 text-callout font-semibold text-primary">{tr(f.title)}</h3>
+              <p className="relative mt-1.5 mb-8 text-footnote leading-relaxed text-secondary">{tr(f.body)}</p>
 
-              <CardArt art={f.art} />
+              <CardArt art={f.art} tr={tr} />
             </div>
           );
         })}

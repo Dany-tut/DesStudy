@@ -53,3 +53,24 @@ export function interpolate(template: string, vars?: Record<string, string | num
     key in vars ? String(vars[key]) : `{${key}}`,
   );
 }
+
+/**
+ * Pick a locale from an Accept-Language header: ru/uk/be/kk (the Cyrillic
+ * markets we serve in Russian) → 'ru', anything else — or no header — → 'en'.
+ * Only the visitor's top-priority language counts.
+ */
+export function localeFromAcceptLanguage(header: string | null | undefined): Locale {
+  if (!header) return 'en';
+  const ranked = header
+    .split(',')
+    .map((part, index) => {
+      const [tag, ...params] = part.trim().split(';');
+      const q = params.map((x) => x.trim()).find((x) => x.startsWith('q='));
+      const weight = q ? parseFloat(q.slice(2)) : 1;
+      return { tag: tag.trim().toLowerCase(), weight: Number.isNaN(weight) ? 0 : weight, index };
+    })
+    .filter((x) => x.tag && x.tag !== '*' && x.weight > 0)
+    .sort((a, b) => b.weight - a.weight || a.index - b.index);
+  const top = ranked[0]?.tag.split('-')[0];
+  return top && ['ru', 'uk', 'be', 'kk'].includes(top) ? 'ru' : 'en';
+}

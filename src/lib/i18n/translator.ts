@@ -9,6 +9,7 @@
 
 import { type Locale, type PluralForms, interpolate, pluralCategory } from './config';
 import { getDictionary } from './dictionaries';
+import { LANDING_EN } from './dictionaries/landing-en';
 
 export interface Translator {
   locale: Locale;
@@ -16,6 +17,12 @@ export interface Translator {
   t: (key: string, vars?: Record<string, string | number>) => string;
   /** Resolve a dot-path key to a plural form for `count` (also exposed as {count}). */
   tp: (key: string, count: number, vars?: Record<string, string | number>) => string;
+  /**
+   * Inline translation for public/marketing copy: the Russian source string
+   * IS the key. Russian renders it untouched; English looks it up in
+   * LANDING_EN (falling back to the Russian text if a string is missing).
+   */
+  tr: (ru: string, vars?: Record<string, string | number>) => string;
 }
 
 function resolve(dict: unknown, key: string): unknown {
@@ -44,5 +51,8 @@ export function createTranslator(locale: Locale): Translator {
     return interpolate(template, { count, ...vars });
   };
 
-  return { locale, t, tp };
+  const tr: Translator['tr'] = (ru, vars) =>
+    interpolate(locale === 'en' ? (LANDING_EN[ru] ?? ru) : ru, vars);
+
+  return { locale, t, tp, tr };
 }

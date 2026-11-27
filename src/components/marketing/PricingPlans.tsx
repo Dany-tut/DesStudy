@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Check, ArrowRight, Loader2, CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { useT } from '@/lib/i18n/client';
 
 /**
  * Guest-facing tariff cards shown to a learner who finished the grading test but
@@ -57,6 +58,9 @@ const PLANS: Plan[] = [
 type Status = 'idle' | 'sending' | 'sent';
 
 export function PricingPlans() {
+  const { tr, locale } = useT();
+  // Prices are shown in roubles in both languages; only the digit grouping differs.
+  const price = (v: string) => (/\d/.test(v) ? (locale === 'en' ? v.replace(/\s/, ',') : v) : tr(v));
   const [selected, setSelected] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState(false);
@@ -110,10 +114,11 @@ export function PricingPlans() {
   return (
     <section className="mx-auto mt-16 max-w-[980px]">
       <div className="text-center">
-        <h2 className="text-title1 font-bold text-primary">Как продолжить обучение</h2>
+        <h2 className="text-title1 font-bold text-primary">{tr('Как продолжить обучение')}</h2>
         <p className="mx-auto mt-2 max-w-[520px] text-body text-secondary">
-          Ваш грейд сохранён — куратор его уже видит. Выберите формат, и мы откроем доступ к платформе с
-          персональными точками роста.
+          {tr(
+            'Ваш грейд сохранён — куратор его уже видит. Выберите формат, и мы откроем доступ к платформе с персональными точками роста.',
+          )}
         </p>
       </div>
 
@@ -142,10 +147,10 @@ export function PricingPlans() {
             >
               {p.featured && (
                 <span className="mb-3 inline-flex w-fit rounded-full bg-brand px-2.5 py-1 text-caption font-medium text-on-brand">
-                  Популярный
+                  {tr('Популярный')}
                 </span>
               )}
-              <h3 className="text-callout font-semibold text-primary">{p.name}</h3>
+              <h3 className="text-callout font-semibold text-primary">{tr(p.name)}</h3>
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span
                   className={[
@@ -153,16 +158,16 @@ export function PricingPlans() {
                     /\d/.test(p.price) ? 'text-title2' : 'text-title3',
                   ].join(' ')}
                 >
-                  {p.price}
+                  {price(p.price)}
                 </span>
-                <span className="text-footnote text-tertiary">{p.period}</span>
+                <span className="text-footnote text-tertiary">{tr(p.period)}</span>
               </div>
-              <p className="mt-2 text-footnote text-secondary">{p.tagline}</p>
+              <p className="mt-2 text-footnote text-secondary">{tr(p.tagline)}</p>
               <ul className="mt-4 space-y-2">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-footnote text-secondary">
                     <Check size={15} className="mt-0.5 shrink-0 text-brand" />
-                    {f}
+                    {tr(f)}
                   </li>
                 ))}
               </ul>
@@ -188,11 +193,11 @@ export function PricingPlans() {
                     }}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-transparent bg-brand px-4 py-2.5 text-footnote font-medium text-on-brand transition-base hover:bg-brand-hover"
                   >
-                    Оставить заявку <ArrowRight size={15} />
+                    {tr('Оставить заявку')} <ArrowRight size={15} />
                   </span>
                 ) : (
                   <span className="inline-flex w-full items-center justify-center rounded-lg border border-dashed border-border px-4 py-2.5 text-footnote text-tertiary">
-                    Выбрать тариф
+                    {tr('Выбрать тариф')}
                   </span>
                 )}
               </div>
@@ -205,7 +210,7 @@ export function PricingPlans() {
         <div className="mt-6 flex flex-col items-center gap-3">
           <p className="flex items-center gap-2 text-center text-footnote text-brand">
             <CheckCircle2 size={16} />
-            Заявка на «{sentPlan.name}» отправлена — куратор скоро свяжется с вами.
+            {tr('Заявка на «{plan}» отправлена — куратор скоро свяжется с вами.', { plan: tr(sentPlan.name) })}
           </p>
           {chatLink && (
             <a
@@ -215,17 +220,17 @@ export function PricingPlans() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-footnote font-medium text-on-brand transition-base hover:bg-brand-hover"
             >
               <MessageCircle size={15} />
-              Открыть чат с куратором
+              {tr('Открыть чат с куратором')}
             </a>
           )}
         </div>
       ) : error ? (
         <p className="mt-6 text-center text-footnote text-danger">
-          Не удалось отправить заявку. Попробуйте ещё раз.
+          {tr('Не удалось отправить заявку. Попробуйте ещё раз.')}
         </p>
       ) : (
         <p className="mt-6 text-center text-caption text-tertiary">
-          Выберите тариф — заявка уйдёт куратору. Оплата и тарифы пока черновик.
+          {tr('Выберите тариф — заявка уйдёт куратору. Оплата и тарифы пока черновик.')}
         </p>
       )}
 
@@ -234,7 +239,7 @@ export function PricingPlans() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Оставить заявку"
+          aria-label={tr('Оставить заявку')}
           onClick={() => status !== 'sending' && setContactOpen(false)}
         >
           <div
@@ -243,16 +248,16 @@ export function PricingPlans() {
           >
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-callout font-semibold text-primary">Оставить заявку</h3>
+                <h3 className="text-callout font-semibold text-primary">{tr('Оставить заявку')}</h3>
                 <p className="mt-1 text-footnote text-secondary">
-                  Тариф «{selectedPlan.name}» — куратор свяжется с вами.
+                  {tr('Тариф «{plan}» — куратор свяжется с вами.', { plan: tr(selectedPlan.name) })}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setContactOpen(false)}
                 disabled={status === 'sending'}
-                aria-label="Закрыть"
+                aria-label={tr('Закрыть')}
                 className="rounded-lg p-1 text-tertiary transition-base hover:bg-hover hover:text-secondary"
               >
                 <X size={18} />
@@ -272,7 +277,7 @@ export function PricingPlans() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Фамилия и имя"
+                placeholder={tr('Фамилия и имя')}
                 className="w-full rounded-lg border border-border bg-canvas px-3 py-2.5 text-footnote text-primary outline-none transition-base placeholder:text-tertiary focus:border-brand"
               />
               <input
@@ -287,7 +292,7 @@ export function PricingPlans() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Телефон — по желанию"
+                placeholder={tr('Телефон — по желанию')}
                 className="w-full rounded-lg border border-border bg-canvas px-3 py-2.5 text-footnote text-primary outline-none transition-base placeholder:text-tertiary focus:border-brand"
               />
 
@@ -298,13 +303,13 @@ export function PricingPlans() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 rounded-md bg-white p-1.5"
-                  aria-label="Открыть Telegram DesStudy"
+                  aria-label={tr('Открыть Telegram DesStudy')}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/telegram-qr.svg" alt="QR на Telegram @DesStudy_bot" width={72} height={72} />
+                  <img src="/telegram-qr.svg" alt={tr('QR на Telegram @DesStudy_bot')} width={72} height={72} />
                 </a>
                 <div className="text-footnote text-secondary">
-                  Можно написать нам напрямую в Telegram:{' '}
+                  {tr('Можно написать нам напрямую в Telegram:')}{' '}
                   <a
                     href="https://t.me/DesStudy_bot"
                     target="_blank"
@@ -313,12 +318,12 @@ export function PricingPlans() {
                   >
                     @DesStudy_bot
                   </a>
-                  <span className="mt-0.5 block text-tertiary">Наведите камеру на QR-код</span>
+                  <span className="mt-0.5 block text-tertiary">{tr('Наведите камеру на QR-код')}</span>
                 </div>
               </div>
 
               {error && (
-                <p className="text-footnote text-danger">Не удалось отправить. Попробуйте ещё раз.</p>
+                <p className="text-footnote text-danger">{tr('Не удалось отправить. Попробуйте ещё раз.')}</p>
               )}
 
               <button
@@ -328,11 +333,11 @@ export function PricingPlans() {
               >
                 {status === 'sending' ? (
                   <>
-                    <Loader2 size={15} className="animate-spin" /> Отправляем…
+                    <Loader2 size={15} className="animate-spin" /> {tr('Отправляем…')}
                   </>
                 ) : (
                   <>
-                    Отправить заявку <ArrowRight size={15} />
+                    {tr('Отправить заявку')} <ArrowRight size={15} />
                   </>
                 )}
               </button>

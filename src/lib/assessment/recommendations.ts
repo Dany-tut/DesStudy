@@ -10,7 +10,8 @@
  * nearest-in-spirit lesson.
  */
 
-import { lessons } from '@/content/lessons';
+import { getLessonsMap } from '@/content/lessons/localized';
+import type { Locale } from '@/lib/i18n/config';
 import { SKILLS } from './taxonomy';
 
 export interface VideoRef {
@@ -79,11 +80,12 @@ export interface LessonLink {
   title: string;
 }
 
-export function recommendationFor(skillId: string): {
+export function recommendationFor(skillId: string, locale: Locale = 'ru'): {
   lessons: LessonLink[];
   video?: VideoRef;
 } {
   const rec = RECOMMENDATIONS[skillId] ?? { lessonSlugs: [] };
+  const lessons = getLessonsMap(locale);
   const lessonLinks = rec.lessonSlugs
     .map((slug) => {
       const lesson = lessons[slug];
@@ -102,7 +104,7 @@ if (process.env.NODE_ENV !== 'production') {
   }
   for (const [skillId, rec] of Object.entries(RECOMMENDATIONS)) {
     for (const slug of rec.lessonSlugs) {
-      if (!lessons[slug]) {
+      if (!getLessonsMap('ru')[slug]) {
         console.warn(`[assessment] recommendation "${skillId}" points to missing lesson "${slug}"`);
       }
     }

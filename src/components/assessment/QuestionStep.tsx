@@ -7,6 +7,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Slider } from '@/components/ui/Slider';
 import type { Question } from '@/lib/assessment/questions';
 import type { SkillLevel } from '@/lib/assessment/taxonomy';
+import { useT } from '@/lib/i18n/client';
 
 /**
  * Renders one question. Self-assessment questions use a DS module
@@ -26,6 +27,7 @@ export function QuestionStep({
   value: SkillLevel | undefined;
   onChange: (level: SkillLevel) => void;
 }) {
+  const { tr } = useT();
   const [selfMode, setSelfMode] = useState(false);
   const interactive = question.interactive && !selfMode;
 
@@ -45,7 +47,7 @@ export function QuestionStep({
               onClick={() => setSelfMode(true)}
               className="mt-5 text-footnote text-tertiary underline-offset-2 hover:text-secondary hover:underline"
             >
-              Пропустить задание — оценю себя сам
+              {tr('Пропустить задание — оценю себя сам')}
             </button>
           )}
         </>
@@ -67,6 +69,7 @@ function SelfAssessment({
   value: SkillLevel | undefined;
   onChange: (level: SkillLevel) => void;
 }) {
+  const { tr } = useT();
   if (question.multi) {
     return <MultiSelect question={question} onChange={onChange} />;
   }
@@ -74,7 +77,7 @@ function SelfAssessment({
     return (
       <div className="flex flex-wrap">
         <SegmentedControl
-          options={question.options.map((o) => ({ value: String(o.level), label: o.label }))}
+          options={question.options.map((o) => ({ value: String(o.level), label: tr(o.label) }))}
           value={value ? String(value) : ''}
           onChange={(v) => onChange(Number(v) as SkillLevel)}
         />
@@ -86,7 +89,7 @@ function SelfAssessment({
       {question.options.map((o) => (
         <ChoiceCard
           key={o.level}
-          label={o.label}
+          label={tr(o.label)}
           selected={value === o.level}
           onClick={() => onChange(o.level)}
         />
@@ -108,6 +111,7 @@ function MultiSelect({
   question: Question;
   onChange: (level: SkillLevel) => void;
 }) {
+  const { tr } = useT();
   const [picked, setPicked] = useState<Set<SkillLevel>>(new Set());
   const noneLevel = question.options[0].level; // "Больше ничего"
 
@@ -132,7 +136,7 @@ function MultiSelect({
       {question.options.map((o) => (
         <ChoiceCard
           key={o.level}
-          label={o.label}
+          label={tr(o.label)}
           selected={picked.has(o.level)}
           onClick={() => toggle(o.level)}
         />
@@ -168,6 +172,7 @@ function ColorContrastTask({
 }: {
   onLevel: (level: SkillLevel) => void;
 }) {
+  const { tr } = useT();
   const [lightness, setLightness] = useState(45); // 0..100 text grey value
   const textV = lightness / 100;
   const ratio = useMemo(() => contrastRatio(textV, BG_VALUE), [textV]);
@@ -178,14 +183,14 @@ function ColorContrastTask({
     <div>
       <p className="mb-4 flex items-center gap-2 text-footnote text-secondary">
         <SlidersHorizontal size={14} className="text-brand" />
-        Доведи текст до читаемого контраста (WCAG AA — от 4.5:1)
+        {tr('Доведи текст до читаемого контраста (WCAG AA — от 4.5:1)')}
       </p>
       <div
         className="mb-5 flex h-28 items-center justify-center rounded-xl"
         style={{ background: `rgb(${Math.round(BG_VALUE * 255)},${Math.round(BG_VALUE * 255)},${Math.round(BG_VALUE * 255)})` }}
       >
         <span className="text-title3 font-semibold" style={{ color: textGrey }}>
-          Купить за 4990 ₽
+          {tr('Купить за 4990 ₽')}
         </span>
       </div>
       <Slider
@@ -200,7 +205,7 @@ function ColorContrastTask({
         }}
       />
       <div className="mt-4 text-footnote">
-        <span className="tabular-nums text-secondary">Контраст {ratio.toFixed(1)}:1</span>
+        <span className="tabular-nums text-secondary">{tr('Контраст {ratio}:1', { ratio: ratio.toFixed(1) })}</span>
       </div>
     </div>
   );
@@ -241,6 +246,7 @@ function ComponentStatesTask({
 }: {
   onLevel: (level: SkillLevel) => void;
 }) {
+  const { tr } = useT();
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const toggle = (id: string) => {
@@ -255,7 +261,7 @@ function ComponentStatesTask({
     <div>
       <p className="mb-4 flex items-center gap-2 text-footnote text-secondary">
         <Sparkles size={14} className="text-brand" />
-        Собери состояния, которые нужны кнопке перед передачей в разработку
+        {tr('Собери состояния, которые нужны кнопке перед передачей в разработку')}
       </p>
       <div className="flex flex-wrap gap-2">
         {STATE_CHIPS.map((c) => {
@@ -273,7 +279,7 @@ function ComponentStatesTask({
               ].join(' ')}
             >
               {on && <Check size={12} strokeWidth={3} className="text-brand" />}
-              {c.label}
+              {tr(c.label)}
             </button>
           );
         })}

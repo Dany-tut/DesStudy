@@ -6,14 +6,26 @@ import { TopHeader } from '@/components/shell/TopHeader';
 import { APPLY_SNIPPET } from '@/lib/settings';
 import { getLocale } from '@/lib/i18n/server';
 import { I18nProvider } from '@/lib/i18n/client';
+import { LangSwitch } from '@/components/i18n/LangSwitch';
 import { getSessionLearner } from '@/lib/learner';
 import { getSessionUser } from '@/lib/auth';
 
-export const metadata: Metadata = {
-  title: 'DesStudy — Interactive Design Learning OS',
-  description:
-    'Become a professional UI/UX designer by doing: interactive practice, instant validation, AI mentoring.',
-};
+const META = {
+  en: {
+    title: 'DesStudy — Interactive Design Learning OS',
+    description:
+      'Become a professional UI/UX designer by doing: interactive practice, instant validation, AI mentoring.',
+  },
+  ru: {
+    title: 'DesStudy — интерактивная платформа для обучения дизайну',
+    description:
+      'Стань профессиональным UI/UX-дизайнером, делая: интерактивная практика, мгновенная валидация макетов, AI-ментор.',
+  },
+} as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return META[await getLocale()];
+}
 
 export default async function RootLayout({
   children,
@@ -57,7 +69,7 @@ export default async function RootLayout({
 
   // Identity shown in the sidebar's user menu.
   const learnerUser = {
-    name: learner?.name || learner?.email || 'Ученик',
+    name: learner?.name || learner?.email || (locale === 'en' ? 'Student' : 'Ученик'),
     subtitle: learner?.email ?? undefined,
   };
 
@@ -68,6 +80,7 @@ export default async function RootLayout({
       </head>
       <body>
         <I18nProvider initialLocale={locale}>
+          {(pathname === '/landing' || pathname === '/signin') && <LangSwitch floating />}
           {isBare ? (
             // Focused flows (test / sign-in / invite) — content only, no chrome.
             children

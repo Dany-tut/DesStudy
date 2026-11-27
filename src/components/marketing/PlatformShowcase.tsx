@@ -35,6 +35,7 @@ import { Confetti } from './Confetti';
 import { CrystalGem } from '@/components/achievements/CrystalGem';
 import { playConfetti, playShimmer, startParticleStream, playHover, playTick, playChime } from '@/lib/sound';
 import { Slider } from '@/components/ui/Slider';
+import { useT } from '@/lib/i18n/client';
 
 const SUCCESS_RGB = '47 181 124';
 
@@ -90,6 +91,7 @@ const MODES: Mode[] = [
 const TOTAL = MODES.length;
 
 export function PlatformShowcase() {
+  const { tr } = useT();
   const [active, setActive] = useState<ModeId>('tune');
   const [solved, setSolved] = useState<Record<ModeId, boolean>>(
     () => Object.fromEntries(MODES.map((m) => [m.id, false])) as Record<ModeId, boolean>,
@@ -137,14 +139,14 @@ export function PlatformShowcase() {
           <span className="h-3 w-3 rounded-full bg-warning/70" />
           <span className="h-3 w-3 rounded-full bg-success/70" />
         </div>
-        <span className="text-caption font-medium text-secondary">DesStudy — режимы платформы</span>
-        <span className="ml-auto hidden text-caption text-tertiary sm:block">Открыто {solvedCount}/{TOTAL}</span>
+        <span className="text-caption font-medium text-secondary">{tr('DesStudy — режимы платформы')}</span>
+        <span className="ml-auto hidden text-caption text-tertiary sm:block">{tr('Открыто {n}/{total}', { n: solvedCount, total: TOTAL })}</span>
       </div>
 
       <div className="grid md:grid-cols-[210px_1fr_220px]">
         {/* Layers panel */}
         <aside className="border-b border-border bg-surface px-3 py-4 md:flex md:h-[534px] md:flex-col md:overflow-hidden md:border-b-0 md:border-r">
-          <p className="px-2 pb-2 text-caption uppercase tracking-wider text-tertiary">Слои</p>
+          <p className="px-2 pb-2 text-caption uppercase tracking-wider text-tertiary">{tr('Слои')}</p>
           <div className="slim-scroll flex gap-1.5 overflow-x-auto md:min-h-0 md:flex-1 md:flex-col md:gap-0.5 md:overflow-x-visible md:overflow-y-auto md:pr-1">
             {MODES.map((m) => {
               const isActive = active === m.id;
@@ -164,7 +166,7 @@ export function PlatformShowcase() {
                   ].join(' ')}
                 >
                   <Icon size={16} className={isActive ? 'text-brand' : 'text-tertiary'} />
-                  <span className="whitespace-nowrap font-medium md:whitespace-normal">{m.name}</span>
+                  <span className="whitespace-nowrap font-medium md:whitespace-normal">{tr(m.name)}</span>
                   {done && <Check size={13} className="ml-auto hidden shrink-0 text-success md:block" />}
                 </button>
               );
@@ -215,7 +217,7 @@ export function PlatformShowcase() {
 
         {/* Crystal reward rail */}
         <aside className="border-t border-border bg-surface px-4 py-4 md:border-l md:border-t-0">
-          <p className="text-caption uppercase tracking-wider text-tertiary">Прогресс</p>
+          <p className="text-caption uppercase tracking-wider text-tertiary">{tr('Прогресс')}</p>
           <div className="mt-3 flex items-center gap-3">
             <Crystal charged={solvedCount} total={TOTAL} />
             <div>
@@ -228,7 +230,7 @@ export function PlatformShowcase() {
               >
                 {Math.round((solvedCount / TOTAL) * 100)}%
               </motion.p>
-              <p className="text-caption text-tertiary">кристалл заряжен</p>
+              <p className="text-caption text-tertiary">{tr('кристалл заряжен')}</p>
             </div>
           </div>
           <AnimatePresence mode="wait">
@@ -239,7 +241,7 @@ export function PlatformShowcase() {
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-4 flex items-center gap-1.5 text-caption font-medium leading-snug text-success"
               >
-                <Sparkles size={14} className="shrink-0" /> Кристалл заряжен на 100% — все режимы пройдены!
+                <Sparkles size={14} className="shrink-0" /> {tr('Кристалл заряжен на 100% — все режимы пройдены!')}
               </motion.p>
             ) : (
               <motion.p
@@ -249,7 +251,7 @@ export function PlatformShowcase() {
                 exit={{ opacity: 0 }}
                 className="mt-4 text-caption leading-relaxed text-secondary"
               >
-                Проходи режим — активируется грань кристалла. На платформе так копится XP и растёт грейд.
+                {tr('Проходи режим — активируется грань кристалла. На платформе так копится XP и растёт грейд.')}
               </motion.p>
             )}
           </AnimatePresence>
@@ -312,23 +314,25 @@ function Crystal({ charged, total }: { charged: number; total: number }) {
 /* ── shared bits ────────────────────────────────────────────────────── */
 
 function DoneBadge() {
+  const { tr } = useT();
   return (
     <motion.span
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-caption font-medium text-success"
     >
-      <Check size={12} /> готово
+      <Check size={12} /> {tr('готово')}
     </motion.span>
   );
 }
 
 function ModeHeader({ title, hint, done }: { title: string; hint: string; done: boolean }) {
+  const { tr } = useT();
   return (
     <div className="mb-3 flex items-start justify-between gap-3">
       <div>
-        <p className="text-footnote font-semibold text-primary">{title}</p>
-        <p className="text-caption text-tertiary">{hint}</p>
+        <p className="text-footnote font-semibold text-primary">{tr(title)}</p>
+        <p className="text-caption text-tertiary">{tr(hint)}</p>
       </div>
       {done && <DoneBadge />}
     </div>
@@ -497,6 +501,7 @@ function StepBtn({
 }
 
 function ValLine({ ok, label }: { ok: boolean; label: string }) {
+  const { tr } = useT();
   return (
     <div className="flex items-center gap-2 text-caption">
       {/* fixed 14px icon slot so the label doesn't shift when ok toggles */}
@@ -508,8 +513,8 @@ function ValLine({ ok, label }: { ok: boolean; label: string }) {
         )}
       </span>
       <span className={ok ? 'text-success' : 'text-tertiary'}>
-        {label}
-        {ok && ' — пройдено'}
+        {tr(label)}
+        {ok && tr(' — пройдено')}
       </span>
     </div>
   );
@@ -525,6 +530,7 @@ const TOOLS = [
 ];
 
 function CanvasToolbar() {
+  const { tr } = useT();
   const [active, setActive] = useState(0);
   return (
     <div className="pointer-events-auto absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-border bg-elevated px-1.5 py-1 shadow-md">
@@ -535,7 +541,7 @@ function CanvasToolbar() {
           <button
             key={t.label}
             type="button"
-            aria-label={t.label}
+            aria-label={tr(t.label)}
             onClick={() => setActive(i)}
             className={`flex h-8 w-8 items-center justify-center rounded-lg transition-fast ${
               isActive ? 'bg-brand text-on-brand' : 'text-secondary hover:bg-hover'
@@ -583,6 +589,7 @@ function Seg<T extends string>({
 /* ── mode: fix screen — 2 fixes: contrast + tap-target ───────────────── */
 
 function FixMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [textColor, setTextColor] = useState<'light' | 'white' | null>(solved ? 'white' : null);
   const [btnH, setBtnH] = useState(solved ? 48 : 30);
 
@@ -615,28 +622,28 @@ function FixMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) 
           className="flex items-center justify-center rounded-lg bg-brand text-footnote font-medium transition-base"
           style={{ color: textColor === 'white' ? '#ffffff' : '#8b93de', height: btnH }}
         >
-          Купить курс
+          {tr('Купить курс')}
         </div>
       </div>
 
       {/* action 1 — pick text color */}
       <div className="mt-auto flex items-center gap-3 pt-4">
-        <span className="w-28 shrink-0 text-caption text-tertiary">цвет текста</span>
+        <span className="w-28 shrink-0 text-caption text-tertiary">{tr('цвет текста')}</span>
         <Seg
           value={textColor}
           onPick={pickColor}
           options={[
-            { id: 'light', label: 'Светло-синий' },
-            { id: 'white', label: 'Белый' },
+            { id: 'light', label: tr('Светло-синий') },
+            { id: 'white', label: tr('Белый') },
           ]}
         />
       </div>
 
       {/* action 2 — grow the button to a valid tap target */}
       <div className="mt-3 flex items-center gap-3">
-        <span className="w-28 shrink-0 text-caption text-tertiary">высота кнопки</span>
+        <span className="w-28 shrink-0 text-caption text-tertiary">{tr('высота кнопки')}</span>
         <div className="flex flex-1 items-center gap-2">
-          <StepBtn label="убавить высоту" onClick={() => setH(Math.max(24, btnH - 4))}>
+          <StepBtn label={tr('убавить высоту')} onClick={() => setH(Math.max(24, btnH - 4))}>
             <Minus size={14} />
           </StepBtn>
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -645,7 +652,7 @@ function FixMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) 
               style={{ width: `${((btnH - 24) / (56 - 24)) * 100}%` }}
             />
           </div>
-          <StepBtn label="прибавить высоту" onClick={() => setH(Math.min(56, btnH + 4))}>
+          <StepBtn label={tr('прибавить высоту')} onClick={() => setH(Math.min(56, btnH + 4))}>
             <Plus size={14} />
           </StepBtn>
         </div>
@@ -670,6 +677,7 @@ function FixMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) 
 /* ── mode: build — assemble hierarchy: size + alignment ──────────────── */
 
 function BuildMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [size, setSize] = useState<'s' | 'm' | 'l' | null>(solved ? 'l' : null);
   const [align, setAlign] = useState<'left' | 'center' | null>(solved ? 'left' : null);
 
@@ -712,7 +720,7 @@ function BuildMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }
 
       {/* action 1 — heading size */}
       <div className="mt-4 flex items-center gap-3">
-        <span className="w-28 shrink-0 text-caption text-tertiary">заголовок</span>
+        <span className="w-28 shrink-0 text-caption text-tertiary">{tr('заголовок')}</span>
         <Seg
           value={size}
           onPick={pickSize}
@@ -726,7 +734,7 @@ function BuildMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }
 
       {/* action 2 — alignment */}
       <div className="mt-3 flex items-center gap-3">
-        <span className="w-28 shrink-0 text-caption text-tertiary">выравнивание</span>
+        <span className="w-28 shrink-0 text-caption text-tertiary">{tr('выравнивание')}</span>
         <Seg
           value={align}
           onPick={pickAlign}
@@ -760,6 +768,7 @@ function contrastOnWhite(gray: number) {
 }
 
 function ContrastMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   // `dark` = how dark the text is (0 = near-white, 100 = black). Start light so
   // the sample fails, and the visitor drags until it passes AA.
   const [dark, setDark] = useState(solved ? 80 : 20);
@@ -785,16 +794,16 @@ function ContrastMode({ solved, onSolve }: { solved: boolean; onSolve: () => voi
       {/* live preview on a white card */}
       <div className="rounded-xl border border-border bg-white p-5">
         <p className="text-footnote font-semibold transition-base" style={{ color: textColor }}>
-          Заголовок курса
+          {tr('Заголовок курса')}
         </p>
         <p className="mt-1 text-caption leading-snug transition-base" style={{ color: textColor }}>
-          Этот абзац должен читаться без напряжения на белом фоне.
+          {tr('Этот абзац должен читаться без напряжения на белом фоне.')}
         </p>
       </div>
 
       {/* live ratio read-out */}
       <div className="mt-4 flex items-center justify-between">
-        <span className="text-caption text-tertiary">контраст с фоном</span>
+        <span className="text-caption text-tertiary">{tr('контраст с фоном')}</span>
         <span
           className={`rounded-md px-2 py-0.5 text-footnote font-semibold tabular-nums transition-base ${
             aaOk ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'
@@ -807,7 +816,7 @@ function ContrastMode({ solved, onSolve }: { solved: boolean; onSolve: () => voi
       {/* darkness slider — recolors green + celebrates on pass */}
       <div className="mt-auto pt-6">
         <div className="mb-1 flex items-center justify-between">
-          <span className="text-caption text-tertiary">насыщенность текста</span>
+          <span className="text-caption text-tertiary">{tr('насыщенность текста')}</span>
         </div>
         <Slider
           value={dark}
@@ -834,6 +843,7 @@ const SPOT_TILES = [0, 1, 2, 3];
 const SPOT_ODD = 2; // this tile sits off the baseline
 
 function SpotMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [fixedOdd, setFixedOdd] = useState(solved);
   const [miss, setMiss] = useState<number | null>(null);
 
@@ -868,7 +878,7 @@ function SpotMode({ solved, onSolve }: { solved: boolean; onSolve: () => void })
                 key={i}
                 type="button"
                 onClick={() => tap(i)}
-                aria-label={`Блок ${i + 1}`}
+                aria-label={tr('Блок {n}', { n: i + 1 })}
                 style={{ transform: odd ? 'translateY(-14px)' : 'translateY(0)' }}
                 className={[
                   'flex flex-1 flex-col gap-2 rounded-lg border p-3 text-left transition-base',
@@ -892,10 +902,10 @@ function SpotMode({ solved, onSolve }: { solved: boolean; onSolve: () => void })
 
       <p className={`mt-auto pt-4 text-caption ${fixedOdd ? 'text-success' : 'text-tertiary'}`}>
         {fixedOdd
-          ? '✓ Ровная базовая линия — глаз считывает ряд как единое целое'
+          ? tr('✓ Ровная базовая линия — глаз считывает ряд как единое целое')
           : miss !== null
-            ? 'Этот блок на месте. Ищи тот, что приподнят над линией'
-            : 'Три блока стоят на одной линии, один — нет. Кликни по нарушителю'}
+            ? tr('Этот блок на месте. Ищи тот, что приподнят над линией')
+            : tr('Три блока стоят на одной линии, один — нет. Кликни по нарушителю')}
       </p>
 
       <div className="mt-4 space-y-1.5">
@@ -916,6 +926,7 @@ const SWATCHES = [
 ] as const;
 
 function PaintMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [fill, setFill] = useState<string | null>(solved ? 'brand' : null);
   const picked = SWATCHES.find((s) => s.id === fill) ?? null;
   const ok = picked?.ok ?? false;
@@ -943,7 +954,7 @@ function PaintMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }
             color: picked ? '#ffffff' : 'var(--text-tertiary)',
           }}
         >
-          Начать курс
+          {tr('Начать курс')}
         </div>
       </div>
 
@@ -987,6 +998,7 @@ function PaintMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }
 /* ── mode: move — drag the block into the frame, snaps on release ─────── */
 
 function MoveMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const boardRef = useRef<HTMLDivElement>(null);
   // Position of the draggable block's top-left, in board px.
   const START = { x: 12, y: 44 };
@@ -1064,7 +1076,7 @@ function MoveMode({ solved, onSolve }: { solved: boolean; onSolve: () => void })
           onPointerMove={onMove}
           onPointerUp={onUp}
           role="button"
-          aria-label="Перетаскиваемый блок"
+          aria-label={tr('Перетаскиваемый блок')}
           className={[
             'absolute flex flex-col justify-center gap-1.5 rounded-lg border px-3 shadow-sm transition-shadow select-none touch-none',
             snapped
@@ -1088,8 +1100,8 @@ function MoveMode({ solved, onSolve }: { solved: boolean; onSolve: () => void })
 
       <p className={`mt-auto pt-4 text-caption ${snapped ? 'text-success' : 'text-tertiary'}`}>
         {snapped
-          ? '✓ Блок на месте — привязка к рамке сработала'
-          : 'Тащи карточку к пунктирному контуру, пока он не подсветится, и отпусти'}
+          ? tr('✓ Блок на месте — привязка к рамке сработала')
+          : tr('Тащи карточку к пунктирному контуру, пока он не подсветится, и отпусти')}
       </p>
 
       <div className="mt-4 space-y-1.5">
@@ -1111,6 +1123,7 @@ const QUIZ = {
 } as const;
 
 function QuizMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [picked, setPicked] = useState<string | null>(solved ? 'a' : null);
   const answered = picked !== null;
 
@@ -1125,7 +1138,7 @@ function QuizMode({ solved, onSolve }: { solved: boolean; onSolve: () => void })
       <ModeHeader title="Квиз по теории" hint="Выбери верный ответ — как в уроках" done={solved} />
 
       <p className="rounded-xl border border-border bg-surface p-4 text-footnote text-primary">
-        {QUIZ.question}
+        {tr(QUIZ.question)}
       </p>
 
       <div className="mt-3 space-y-2">
@@ -1157,7 +1170,7 @@ function QuizMode({ solved, onSolve }: { solved: boolean; onSolve: () => void })
                 {good && <Check size={13} />}
                 {bad && <X size={13} />}
               </span>
-              <span>{o.label}</span>
+              <span>{tr(o.label)}</span>
             </button>
           );
         })}
@@ -1168,8 +1181,8 @@ function QuizMode({ solved, onSolve }: { solved: boolean; onSolve: () => void })
         {answered && (
           <p className={`text-caption ${QUIZ.options.find((o) => o.id === picked)?.ok ? 'text-success' : 'text-tertiary'}`}>
             {QUIZ.options.find((o) => o.id === picked)?.ok
-              ? '✓ Верно — одна доминанта считывается быстрее, чем много равных акцентов'
-              : 'Почти — один явный акцент заметнее, чем несколько конкурирующих. Попробуй ещё'}
+              ? tr('✓ Верно — одна доминанта считывается быстрее, чем много равных акцентов')
+              : tr('Почти — один явный акцент заметнее, чем несколько конкурирующих. Попробуй ещё')}
           </p>
         )}
       </div>
@@ -1217,7 +1230,7 @@ const PAIRS: { id: string; term: string; visual: React.ReactNode }[] = [
     // glyph rendered at the token's size
     visual: (
       <span className="font-semibold leading-none text-primary" style={{ fontSize: 26 }}>
-        Аа
+        <GlyphSample />
       </span>
     ),
   },
@@ -1229,7 +1242,13 @@ const PAIRS: { id: string; term: string; visual: React.ReactNode }[] = [
   },
 ];
 
+function GlyphSample() {
+  const { tr } = useT();
+  return <>{tr('Аа')}</>;
+}
+
 function MatchMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [pickedTerm, setPickedTerm] = useState<string | null>(null);
   const [linked, setLinked] = useState<Set<string>>(() => new Set(solved ? PAIRS.map((p) => p.id) : []));
   const [wrong, setWrong] = useState<string | null>(null);
@@ -1314,8 +1333,8 @@ function MatchMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }
       </div>
 
       <p className="mt-3 text-caption text-tertiary">
-        Соединено {linked.size} из {PAIRS.length}
-        {linked.size === PAIRS.length && <span className="text-success"> — все пары верны</span>}
+        {tr('Соединено {n} из {total}', { n: linked.size, total: PAIRS.length })}
+        {linked.size === PAIRS.length && <span className="text-success">{tr(' — все пары верны')}</span>}
       </p>
     </div>
   );
@@ -1332,6 +1351,7 @@ const ORDER_STEPS = [
 const CORRECT_ORDER = ORDER_STEPS.map((s) => s.id);
 
 function OrderMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   // Start shuffled (swap first two) unless already solved.
   const [items, setItems] = useState(() =>
     solved ? ORDER_STEPS : [ORDER_STEPS[1], ORDER_STEPS[0], ORDER_STEPS[3], ORDER_STEPS[2]],
@@ -1397,14 +1417,14 @@ function OrderMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }
               >
                 {i + 1}
               </span>
-              <span className="flex-1 text-footnote text-primary">{item.label}</span>
+              <span className="flex-1 text-footnote text-primary">{tr(item.label)}</span>
             </div>
           );
         })}
       </div>
 
       <p className={`mt-3 text-caption ${ordered ? 'text-success' : 'text-tertiary'}`}>
-        {ordered ? '✓ Верный порядок — от исследования к решению' : 'Перетаскивай карточки, меняя их местами до верной последовательности'}
+        {ordered ? tr('✓ Верный порядок — от исследования к решению') : tr('Перетаскивай карточки, меняя их местами до верной последовательности')}
       </p>
     </div>
   );
@@ -1435,15 +1455,15 @@ interface ChatMsg {
 
 /** Coach reply: match a known question, else a generic guiding question. Never
  * hands over the answer — always nudges the student to think (coach, not solver). */
-function coachReply(q: string): string {
+function coachReply(q: string, tr: (ru: string) => string): string {
   const t = q.toLowerCase();
   const hit = MENTOR_QA.find((x) => {
-    const words = x.q.toLowerCase().replace(/[?«».,]/g, '').split(' ').filter((w) => w.length > 4);
+    const words = tr(x.q).toLowerCase().replace(/[?«».,]/g, '').split(' ').filter((w) => w.length > 4);
     return words.some((w) => t.includes(w));
   });
   return (
-    hit?.a ??
-    'Хороший вопрос. Прежде чем подсказать — что ты уже пробовал и какой результат смущает сильнее всего? Давай начнём оттуда.'
+    (hit ? tr(hit.a) : null) ??
+    tr('Хороший вопрос. Прежде чем подсказать — что ты уже пробовал и какой результат смущает сильнее всего? Давай начнём оттуда.')
   );
 }
 
@@ -1571,12 +1591,13 @@ function MentorProgressiveBlur({
 }
 
 function MentorMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [input, setInput] = useState('');
   const [msgs, setMsgs] = useState<ChatMsg[]>(
     solved
       ? [
-          { id: 'seed-q', role: 'me', text: MENTOR_QA[0].q },
-          { id: 'seed-a', role: 'ai', text: MENTOR_QA[0].a },
+          { id: 'seed-q', role: 'me', text: tr(MENTOR_QA[0].q) },
+          { id: 'seed-a', role: 'ai', text: tr(MENTOR_QA[0].a) },
         ]
       : [],
   );
@@ -1704,7 +1725,7 @@ function MentorMode({ solved, onSolve }: { solved: boolean; onSolve: () => void 
       content: m.text,
     }));
     void (async () => {
-      let replyText = coachReply(text);
+      let replyText = coachReply(text, tr);
       try {
         const res = await fetch('/api/mentor-chat', {
           method: 'POST',
@@ -1783,7 +1804,7 @@ function MentorMode({ solved, onSolve }: { solved: boolean; onSolve: () => void 
         {empty && (
           <div className="pointer-events-none absolute inset-x-0 top-16 bottom-32 flex items-center justify-center px-6">
             <p className="text-center text-caption text-tertiary">
-              Спроси о своём макете — например, «почему экран выглядит неаккуратно?»
+              {tr('Спроси о своём макете — например, «почему экран выглядит неаккуратно?»')}
             </p>
           </div>
         )}
@@ -1800,8 +1821,8 @@ function MentorMode({ solved, onSolve }: { solved: boolean; onSolve: () => void 
           className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 pl-3 pr-1.5 pt-1"
         >
           <div>
-            <p className="text-footnote font-semibold text-primary">AI-ментор</p>
-            <p className="text-caption text-tertiary">Напиши вопрос — коуч подведёт к ответу, а не решит за тебя</p>
+            <p className="text-footnote font-semibold text-primary">{tr('AI-ментор')}</p>
+            <p className="text-caption text-tertiary">{tr('Напиши вопрос — коуч подведёт к ответу, а не решит за тебя')}</p>
           </div>
           {solved && <DoneBadge />}
         </div>
@@ -1820,10 +1841,10 @@ function MentorMode({ solved, onSolve }: { solved: boolean; onSolve: () => void 
                 <button
                   key={item.q}
                   type="button"
-                  onClick={() => send(item.q, item.a)}
+                  onClick={() => send(tr(item.q), tr(item.a))}
                   className="rounded-full border border-border bg-surface px-3 py-1.5 text-caption font-medium text-secondary transition-fast hover:bg-hover"
                 >
-                  {item.q}
+                  {tr(item.q)}
                 </button>
               ))}
             </div>
@@ -1832,7 +1853,7 @@ function MentorMode({ solved, onSolve }: { solved: boolean; onSolve: () => void 
           {/* composer — type your own message (capped: this is a teaser). */}
           {limitReached ? (
             <div className="pointer-events-auto flex h-14 items-center justify-center rounded-xl border border-dashed border-border bg-surface px-4 text-center text-caption text-tertiary">
-              Это демо-ментор. Полный диалог открывается после регистрации.
+              {tr('Это демо-ментор. Полный диалог открывается после регистрации.')}
             </div>
           ) : (
             <div className="pointer-events-auto flex items-center gap-2">
@@ -1853,13 +1874,13 @@ function MentorMode({ solved, onSolve }: { solved: boolean; onSolve: () => void 
                     send();
                   }
                 }}
-                placeholder="Напиши сообщение ментору…"
+                placeholder={tr('Напиши сообщение ментору…')}
                 className="max-h-[4.5rem] min-h-[3.5rem] flex-1 resize-none overflow-y-auto rounded-xl border border-border bg-surface px-4 py-[1.125rem] text-footnote leading-snug text-primary outline-none transition-fast placeholder:text-tertiary focus:border-brand focus-visible:outline-none"
               />
               <button
                 type="button"
                 onClick={() => send()}
-                aria-label="Отправить"
+                aria-label={tr('Отправить')}
                 disabled={!input.trim() || typing}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-on-brand transition-base hover:bg-brand-hover disabled:bg-muted disabled:text-tertiary"
               >
@@ -1896,6 +1917,7 @@ const CHECKS = [
 ];
 
 function ValidateMode({ solved, onSolve }: { solved: boolean; onSolve: () => void }) {
+  const { tr } = useT();
   const [running, setRunning] = useState(solved);
   const [shown, setShown] = useState(solved ? CHECKS.length : 0);
   const [fixedWarn, setFixedWarn] = useState(solved);
@@ -1942,12 +1964,12 @@ function ValidateMode({ solved, onSolve }: { solved: boolean; onSolve: () => voi
               ) : (
                 <Check size={14} className="shrink-0 text-success" />
               )}
-              <span className={visible ? 'text-secondary' : 'text-tertiary'}>{c.label}</span>
+              <span className={visible ? 'text-secondary' : 'text-tertiary'}>{tr(c.label)}</span>
               {visible && c.status === 'warn' && (
                 <span
                   className={`ml-auto text-caption font-medium ${fixedWarn ? 'text-success' : 'text-warning'}`}
                 >
-                  {fixedWarn ? 'исправлено' : 'слишком плотно'}
+                  {fixedWarn ? tr('исправлено') : tr('слишком плотно')}
                 </span>
               )}
             </div>
@@ -1963,7 +1985,7 @@ function ValidateMode({ solved, onSolve }: { solved: boolean; onSolve: () => voi
             onClick={run}
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-caption font-medium text-on-brand transition-base hover:bg-brand-hover"
           >
-            <ShieldCheck size={13} /> Запустить проверку
+            <ShieldCheck size={13} /> {tr('Запустить проверку')}
           </button>
         )}
 
@@ -1973,11 +1995,11 @@ function ValidateMode({ solved, onSolve }: { solved: boolean; onSolve: () => voi
             onClick={fixWarning}
             className="inline-flex items-center gap-1.5 rounded-lg border border-warning bg-warning/10 px-3 py-2 text-caption font-medium text-warning transition-base hover:bg-warning/15"
           >
-            <Plus size={13} /> Добавить воздух между блоками
+            <Plus size={13} /> {tr('Добавить воздух между блоками')}
           </button>
         )}
 
-        {fixedWarn && <p className="text-caption text-success">✓ Все 4 проверки пройдены — макет чист</p>}
+        {fixedWarn && <p className="text-caption text-success">{tr('✓ Все 4 проверки пройдены — макет чист')}</p>}
       </div>
     </div>
   );

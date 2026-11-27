@@ -17,6 +17,7 @@ import { SKILL_BY_ID } from '@/lib/assessment/taxonomy';
 import { levelDescriptor, nextLevelDescriptor } from '@/lib/assessment/questions';
 import { recommendationFor } from '@/lib/assessment/recommendations';
 import { PricingPlans } from '@/components/marketing/PricingPlans';
+import { useT } from '@/lib/i18n/client';
 import { Confetti } from './Confetti';
 import { RadarChart } from './RadarChart';
 
@@ -62,6 +63,7 @@ export function ResultScreen({
   name: string;
   registered?: boolean;
 }) {
+  const { tr, locale } = useT();
   const growth = growthSkills(scores);
   const accent = GRADE_ACCENT[result.grade];
 
@@ -90,16 +92,16 @@ export function ResultScreen({
         <div className="flex flex-col items-center text-center">
           <CrystalGem tone={GRADE_TONE[result.grade]} size={124} />
           <p className="mt-4 text-footnote uppercase tracking-widest text-tertiary">
-            {name ? `${name}, ваш грейд` : 'Ваш грейд'}
+            {name ? tr('{name}, ваш грейд', { name }) : tr('Ваш грейд')}
           </p>
           <h1 className="mt-1 text-display font-bold capitalize text-primary">
             {GRADE_LABEL[result.grade]}
           </h1>
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[color:var(--accent-line)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-footnote font-medium text-[var(--accent-ink)] tabular-nums">
-            вилка {SALARY_BANDS[result.grade].min}–{SALARY_BANDS[result.grade].max}к ₽
+            {tr('вилка {min}–{max}к ₽', SALARY_BANDS[result.grade])}
           </span>
           <p className="mt-3 max-w-[420px] text-body text-secondary">
-            {GRADE_TAGLINE[result.grade]}
+            {tr(GRADE_TAGLINE[result.grade])}
           </p>
         </div>
 
@@ -129,7 +131,7 @@ export function ResultScreen({
               <div className="space-y-2.5">
                 {skillsInCategory(c.id).map((s) => (
                   <div key={s.id} className="flex items-center justify-between gap-3">
-                    <span className="text-footnote text-secondary">{s.label}</span>
+                    <span className="text-footnote text-secondary">{tr(s.label)}</span>
                     <DotBar level={(scores[s.id] ?? 1) as SkillLevel} />
                   </div>
                 ))}
@@ -144,34 +146,35 @@ export function ResultScreen({
         <section className="mt-12">
           <div className="mb-1 flex items-center gap-2 text-[var(--accent-ink)]">
             <Target size={18} />
-            <span className="text-footnote font-medium uppercase tracking-wide">Точки роста</span>
+            <span className="text-footnote font-medium uppercase tracking-wide">{tr('Точки роста')}</span>
           </div>
-          <h2 className="text-title2 font-bold text-primary">Куда расти дальше</h2>
+          <h2 className="text-title2 font-bold text-primary">{tr('Куда расти дальше')}</h2>
           <p className="mt-1 text-body text-secondary">
-            Начните с самых слабых навыков — так грейд растёт быстрее всего.
+            {tr('Начните с самых слабых навыков — так грейд растёт быстрее всего.')}
           </p>
 
           <div className="mt-6 space-y-3">
             {growth.map((skillId) => {
               const skill = SKILL_BY_ID[skillId];
-              const rec = recommendationFor(skillId);
+              const rec = recommendationFor(skillId, locale);
               const level = (scores[skillId] ?? 1) as SkillLevel;
-              const current = levelDescriptor(skillId, level);
-              const target = nextLevelDescriptor(skillId, level);
+              const current = tr(levelDescriptor(skillId, level) ?? '');
+              const targetRu = nextLevelDescriptor(skillId, level);
+              const target = targetRu ? tr(targetRu) : undefined;
               return (
                 <div key={skillId} className="rounded-xl border border-border bg-surface p-5">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <h3 className="text-callout font-semibold text-primary">{skill.label}</h3>
+                    <h3 className="text-callout font-semibold text-primary">{tr(skill.label)}</h3>
                     <DotBar level={level} />
                   </div>
                   {target && (
                     <div className="mb-4 grid gap-2 sm:grid-cols-2">
                       <div className="rounded-lg bg-muted px-3 py-2">
-                        <p className="text-caption uppercase tracking-wide text-tertiary">Сейчас</p>
+                        <p className="text-caption uppercase tracking-wide text-tertiary">{tr('Сейчас')}</p>
                         <p className="mt-0.5 text-footnote text-secondary">{current}</p>
                       </div>
                       <div className="rounded-lg border border-[color:var(--accent-line)] bg-[var(--accent-soft)] px-3 py-2">
-                        <p className="text-caption uppercase tracking-wide text-[var(--accent-ink)]">Следующий уровень</p>
+                        <p className="text-caption uppercase tracking-wide text-[var(--accent-ink)]">{tr('Следующий уровень')}</p>
                         <p className="mt-0.5 text-footnote text-primary">{target}</p>
                       </div>
                     </div>
@@ -195,12 +198,12 @@ export function ResultScreen({
                         className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-canvas px-3 py-1.5 text-footnote text-primary transition-fast hover:border-[color:var(--accent-line)]"
                       >
                         <PlayCircle size={14} className="text-danger" />
-                        {rec.video.title}
+                        {tr(rec.video.title)}
                       </a>
                     )}
                     {rec.lessons.length === 0 && !rec.video && (
                       <span className="px-1 py-1 text-footnote text-tertiary">
-                        Материал скоро появится — спросите преподавателя
+                        {tr('Материал скоро появится — спросите преподавателя')}
                       </span>
                     )}
                   </div>
@@ -220,10 +223,10 @@ export function ResultScreen({
             href="/learn"
             className="inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 text-callout font-medium text-on-brand transition-base hover:bg-brand-hover"
           >
-            Перейти к обучению <ArrowRight size={16} />
+            {tr('Перейти к обучению')} <ArrowRight size={16} />
           </Link>
           <Link href="/dashboard" className="text-footnote text-tertiary hover:text-secondary">
-            Открыть дашборд прогресса
+            {tr('Открыть дашборд прогресса')}
           </Link>
         </div>
       ) : (
@@ -235,8 +238,9 @@ export function ResultScreen({
 
 /** 🟣🟣🟣⚪️ — `level` filled brand dots out of 4. */
 export function DotBar({ level }: { level: SkillLevel }) {
+  const { tr } = useT();
   return (
-    <div className="flex gap-1" aria-label={`уровень ${level} из 4`}>
+    <div className="flex gap-1" aria-label={tr('уровень {level} из 4', { level })}>
       {[1, 2, 3, 4].map((i) => (
         <span
           key={i}
